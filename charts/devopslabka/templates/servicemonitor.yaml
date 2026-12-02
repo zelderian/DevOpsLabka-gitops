@@ -1,0 +1,22 @@
+{{- if .Values.serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "devopslabka.fullname" . }}-backend
+  labels:
+    {{- include "devopslabka.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  namespaceSelector:
+    matchNames: [{{ .Release.Namespace }}]
+  selector:
+    matchLabels:
+      {{- include "devopslabka.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: backend
+  podTargetLabels:
+    - rollouts-pod-template-hash
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: {{ .Values.serviceMonitor.interval }}
+{{- end }}

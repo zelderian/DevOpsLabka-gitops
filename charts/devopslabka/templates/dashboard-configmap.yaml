@@ -1,0 +1,12 @@
+{{- if .Values.dashboard.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "devopslabka.fullname" . }}-dashboard
+  labels:
+    {{- include "devopslabka.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  devopslabka.json: |-
+    {{- .Files.Get "dashboards/devopslabka.json" | replace "__NAMESPACE__" .Release.Namespace | replace "__SERVICE__" (printf "%s-backend" (include "devopslabka.fullname" .)) | nindent 4 }}
+{{- end }}

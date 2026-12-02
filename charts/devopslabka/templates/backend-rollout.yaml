@@ -1,0 +1,21 @@
+{{- if .Values.rollout.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: {{ include "devopslabka.fullname" . }}-backend
+  labels:
+    {{- include "devopslabka.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      {{- include "devopslabka.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: backend
+  {{- include "devopslabka.backend.podTemplate" . | nindent 2 }}
+  strategy:
+    canary:
+      steps:
+        {{- toYaml .Values.rollout.canarySteps | nindent 8 }}
+{{- end }}

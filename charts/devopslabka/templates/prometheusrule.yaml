@@ -1,0 +1,23 @@
+{{- if .Values.alerts.enabled }}
+{{- $sel := printf "namespace=\"%s\",service=\"%s-backend\"" .Release.Namespace (include "devopslabka.fullname" .) }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "devopslabka.fullname" . }}-alerts
+  labels:
+    {{- include "devopslabka.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: devopslabka
+      rules:
+        - alert: DevOpsLabkaHighErrorRate
+          expr: |
+            sum(rate(http_server_requests_seconds_count{ {{- $sel }},status=~"5.."}[1m]))
+            /
+            sum(rate(http_server_requests_seconds_count{ {{- $sel }}}[1m])) > {{ .Values.alerts.errorRateThreshold }}
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "DevOpsLabka backend: more than 5% of responses are 5xx"
+{{- end }}
