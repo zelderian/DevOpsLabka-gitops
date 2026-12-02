@@ -4,7 +4,7 @@ image:
 
 backend:
   replicaCount: 4
-  failRate: "0"
+  failRate: "0.5"
   resources:
     requests: {cpu: 100m, memory: 256Mi}
     limits: {cpu: "1", memory: 512Mi}
