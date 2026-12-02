@@ -27,8 +27,23 @@ rollout:
   enabled: true
   canarySteps:
     - setWeight: 25
-    - pause: {}
+    - pause: {duration: 30s}
+    - analysis:
+        templates:
+          - templateName: devopslabka-success-rate
     - setWeight: 50
     - pause: {duration: 30s}
     - setWeight: 75
     - pause: {duration: 30s}
+
+analysis:
+  enabled: true
+
+serviceMonitor:
+  enabled: true
+
+dashboard:
+  enabled: true
+
+alerts:
+  enabled: true
