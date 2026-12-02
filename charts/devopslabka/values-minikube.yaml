@@ -3,7 +3,7 @@ image:
   pullPolicy: IfNotPresent
 
 backend:
-  replicaCount: 2
+  replicaCount: 4
   failRate: "0"
   resources:
     requests: {cpu: 100m, memory: 256Mi}
@@ -23,3 +23,12 @@ hooks:
 tests:
   enabled: false
 
+rollout:
+  enabled: true
+  canarySteps:
+    - setWeight: 25
+    - pause: {}
+    - setWeight: 50
+    - pause: {duration: 30s}
+    - setWeight: 75
+    - pause: {duration: 30s}
